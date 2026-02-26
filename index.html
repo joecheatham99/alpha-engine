@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>α Alpha Engine — Wealth Advisory Terminal</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>α</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#060809;--bg2:#0b0e12;--bg3:#10151b;--bg4:#151c25;
+  --srf:#1a2332;--srf2:#1f2b3c;
+  --bdr:#1a2636;--bdr2:#253545;--bdr3:#304a60;
+  --grn:#00e676;--grn2:#00c853;--grnd:#00e67622;--grnb:#00e67608;
+  --red:#ff5252;--redd:#ff525222;
+  --gld:#ffd740;--gldd:#ffd74022;
+  --blu:#448aff;--blud:#448aff22;
+  --cyn:#18ffff;--prp:#e040fb;
+  --t1:#e4eaf0;--t2:#94a8bc;--t3:#5c7489;--t4:#3a4f63;--t5:#263442;
+  --ff:'JetBrains Mono',monospace;--fs:'Inter',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--ff);height:100vh;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+input:focus,textarea:focus{outline:none}
+.hidden{display:none!important}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px var(--grnb)}50%{box-shadow:0 0 40px var(--grnd)}}
+
+.ticker{height:24px;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--bdr);position:relative;flex-shrink:0}
+.ticker::before,.ticker::after{content:'';position:absolute;top:0;bottom:0;width:50px;z-index:2;pointer-events:none}
+.ticker::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.ticker::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}
+.tkr-track{display:flex;gap:24px;animation:scroll 35s linear infinite;white-space:nowrap;width:max-content;padding:4px 0}
+.tkr-i{font-size:10px;display:inline-flex;gap:4px;align-items:center;letter-spacing:.3px}
+.tkr-s{color:var(--t2);font-weight:600}.tkr-s.hl{color:var(--grn)}
+.tkr-p{color:var(--t4)}.up{color:var(--grn)}.dn{color:var(--red)}.nt{color:var(--t4)}
+
+.hdr{display:flex;align-items:center;padding:6px 12px;border-bottom:1px solid var(--bdr);background:linear-gradient(180deg,#0d1218,var(--bg));gap:8px;flex-shrink:0;flex-wrap:wrap;min-height:42px}
+.hdr-logo{width:28px;height:28px;background:linear-gradient(135deg,var(--grn),var(--grn2));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--bg);box-shadow:0 0 12px #00e67630;flex-shrink:0}
+.hdr-brand{font-weight:600;font-size:12px;color:var(--grn);letter-spacing:2.5px}
+.hdr-sub{font-size:8px;color:var(--t4);letter-spacing:1.5px;margin-top:1px}
+.hdr-sep{width:1px;height:24px;background:var(--bdr);margin:0 4px;flex-shrink:0}
+.hdr-tabs{display:flex;gap:1px;background:var(--bg);border-radius:5px;padding:2px;flex-shrink:0}
+.hdr-tab{font-size:9px;font-weight:500;color:var(--t3);padding:4px 10px;border-radius:3px;cursor:pointer;border:none;background:none;letter-spacing:.5px;transition:all .15s;font-family:var(--ff)}
+.hdr-tab:hover{color:var(--t2)}.hdr-tab.on{background:var(--srf);color:var(--grn)}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.hdr-badge{font-size:8px;font-weight:500;padding:2px 7px;border-radius:3px;letter-spacing:.8px;font-family:var(--ff)}
+.badge-on{background:var(--grnd);color:var(--grn);border:1px solid #00e67633}
+.badge-off{background:var(--redd);color:var(--red);border:1px solid #ff525233}
+.badge-port{background:var(--bg3);color:var(--t2);border:1px solid var(--bdr)}
+.hdr-btn{font-size:8px;font-weight:500;color:var(--t3);background:var(--bg3);border:1px solid var(--bdr);border-radius:3px;padding:3px 7px;cursor:pointer;letter-spacing:.5px;transition:all .12s;font-family:var(--ff)}
+.hdr-btn:hover{border-color:var(--bdr2);color:var(--t2)}
+
+.main{flex:1;display:flex;overflow:hidden;min-height:0}
+.pnl{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--bdr)}
+.pnl:last-child{border-right:none}
+.pnl-l{width:260px;min-width:200px;background:var(--bg2)}
+.pnl-c{flex:1;min-width:300px;position:relative;background:var(--bg)}
+.pnl-r{width:240px;min-width:200px;background:var(--bg2)}
+.pnl-hdr{font-size:9px;font-weight:600;color:var(--t4);letter-spacing:2px;padding:7px 12px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;background:var(--bg2);flex-shrink:0;font-family:var(--ff)}
+.pnl-tag{font-size:8px;font-weight:500;color:var(--grn);background:var(--grnd);padding:1px 5px;border-radius:2px;letter-spacing:.5px}
+.pnl-scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+
+.sec{padding:8px 12px;border-bottom:1px solid var(--bdr)}
+.sec-title{font-size:8px;font-weight:600;color:var(--t5);letter-spacing:2px;margin-bottom:6px}
+.idx-row{display:flex;align-items:center;padding:2px 0;font-size:10px}
+.idx-sym{width:42px;color:var(--t2);font-weight:500}.idx-sym.hl{color:var(--grn);font-weight:600}
+.idx-nm{flex:1;color:var(--t4);font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idx-px{width:55px;text-align:right;color:var(--t1);font-weight:500}
+.idx-ch{width:52px;text-align:right;font-weight:500;font-size:9px}
+
+.regime{background:var(--bg);border:1px solid var(--bdr);border-radius:5px;padding:8px}
+.regime-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.regime-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.regime-name{font-size:10px;font-weight:600;letter-spacing:1px}
+.regime-vix{font-size:9px;color:var(--t3);margin-left:auto}
+.regime-desc{font-size:9px;color:var(--t3);line-height:1.5;margin-bottom:4px}
+.regime-bar{height:3px;border-radius:2px;background:var(--bg3);overflow:hidden}
+.regime-fill{height:100%;border-radius:2px;transition:all .5s}
+
+.sec-row{display:flex;align-items:center;padding:2px 0;font-size:9px}
+.sec-nm{width:70px;color:var(--t3)}
+.sec-bar-w{flex:1;height:2px;background:var(--bg);border-radius:1px;margin:0 6px;overflow:hidden}
+.sec-bar-f{height:100%;border-radius:1px;transition:width .4s}
+.sec-val{width:44px;text-align:right;font-weight:500;font-size:9px}
+
+.sig-row{display:flex;justify-content:space-between;align-items:center;padding:2px 0;font-size:9px;gap:4px}
+.sig-nm{color:var(--t3);white-space:nowrap}.sig-val{font-weight:500;white-space:nowrap}
+.sig-tag{font-size:7px;padding:1px 4px;border-radius:2px;font-weight:600;letter-spacing:.5px;white-space:nowrap}
+
+.alloc-donut{width:72px;height:72px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
+.alloc-inner{width:50px;height:50px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.alloc-pct{font-size:13px;font-weight:700;color:var(--grn)}
+.alloc-lbl{font-size:7px;color:var(--t4);letter-spacing:1px}
+.alloc-legend{display:flex;justify-content:center;gap:12px;font-size:9px;color:var(--t3)}
+.alloc-dot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle}
+
+.metric-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:9px}
+.metric-label{color:var(--t3)}.metric-val{font-weight:600;color:var(--t1);text-align:right;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.wl-row{display:flex;align-items:center;font-size:9px;cursor:pointer;border-radius:3px;padding:3px 4px;margin:0 -4px;transition:background .1s}
+.wl-row:hover{background:var(--bg3)}
+.wl-sym{width:40px;font-weight:600;color:var(--t2)}.wl-px{flex:1;text-align:right;color:var(--t1);font-weight:500}
+.wl-ch{width:48px;text-align:right;font-weight:500;font-size:9px}
+
+.chat-scroll{flex:1;overflow-y:auto;padding:12px 16px}
+.msg{margin-bottom:12px;animation:fadeIn .2s ease-out;display:flex}
+.msg.usr{justify-content:flex-end}
+.msg-avi{width:22px;height:22px;min-width:22px;background:linear-gradient(135deg,var(--grn),var(--grn2));border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--bg);margin-right:8px;margin-top:2px}
+.msg-body{max-width:85%}.msg.usr .msg-body{max-width:65%}
+.msg-bbl{padding:10px 12px;border-radius:8px 8px 8px 2px;font-size:11px;line-height:1.7;color:var(--t2);background:var(--bg2);border:1px solid var(--bdr);word-wrap:break-word}
+.msg.usr .msg-bbl{background:var(--srf);border-color:var(--bdr2);border-radius:8px 8px 2px 8px;color:var(--t1);font-family:var(--fs);font-size:12px}
+.msg-bbl strong{color:var(--grn);font-weight:600}
+.msg-ts{font-size:8px;color:var(--t5);margin-top:2px;padding:0 2px}
+.typing{display:flex;gap:4px;padding:8px 0;align-items:center}
+.typing span{width:5px;height:5px;border-radius:50%;background:var(--grn)}
+.typing span:nth-child(1){animation:pulse 1.2s 0s infinite}
+.typing span:nth-child(2){animation:pulse 1.2s .15s infinite}
+.typing span:nth-child(3){animation:pulse 1.2s .3s infinite}
+.typing-txt{color:#00e67650;font-size:10px;margin-left:6px}
+
+.inp-area{padding:8px 16px 12px;border-top:1px solid var(--bdr);background:var(--bg2);flex-shrink:0}
+.qa-row{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto;padding-bottom:2px}
+.qa-btn{font-size:8px;color:var(--t3);background:var(--bg);border:1px solid var(--bdr);border-radius:12px;padding:3px 8px;cursor:pointer;white-space:nowrap;transition:all .12s;letter-spacing:.2px;font-family:var(--ff)}
+.qa-btn:hover{border-color:var(--grn);color:var(--grn)}
+.inp-row{display:flex;gap:5px;background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:2px 2px 2px 10px;transition:border-color .12s}
+.inp-row:focus-within{border-color:var(--bdr2)}
+.inp-row input{flex:1;background:transparent;border:none;font:400 11px var(--ff);color:var(--t1);padding:6px 0}
+.send{font:600 9px var(--ff);background:var(--bg3);border:none;border-radius:4px;padding:6px 12px;color:var(--t4);cursor:not-allowed;letter-spacing:1px;transition:all .12s}
+.send.on{background:linear-gradient(135deg,var(--grn),var(--grn2));color:var(--bg);cursor:pointer}
+
+.qs{position:absolute;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;overflow-y:auto;padding:16px}
+.qs-in{max-width:460px;width:100%;text-align:center}
+.qs-glow{width:80px;height:80px;margin:0 auto 16px;border-radius:50%;background:radial-gradient(circle,#00e67610,transparent 70%);display:flex;align-items:center;justify-content:center}
+.qs-ico{width:46px;height:46px;border:2px solid #00e67635;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--grn)}
+.qs-t{font-size:20px;font-weight:700;color:var(--grn);letter-spacing:3px;margin-bottom:3px}
+.qs-st{font-size:9px;color:var(--t4);margin-bottom:20px;line-height:1.5}
+.qs-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:18px;text-align:left;animation:glow 4s ease-in-out infinite}
+.qs-lbl{font-size:8px;font-weight:500;color:var(--t3);letter-spacing:2px;margin-bottom:5px;display:block}
+.qs-irow{display:flex;align-items:center;background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:2px 2px 2px 12px;margin-bottom:12px}
+.qs-irow .dol{font-size:16px;font-weight:600;color:#00e67650}
+.qs-irow input{flex:1;background:transparent;border:none;font:600 16px var(--ff);color:var(--t1);padding:7px 4px}
+.qs-pre{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;justify-content:center}
+.qs-pb{font-size:9px;font-weight:500;background:var(--bg);border:1px solid var(--bdr);border-radius:4px;padding:3px 8px;cursor:pointer;color:var(--t3);transition:all .12s;font-family:var(--ff)}
+.qs-pb.on{background:var(--grnd);border-color:#00e67633;color:var(--grn)}
+.qs-sbox{background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:10px;margin-bottom:12px}
+.qs-sh{display:flex;justify-content:space-between;margin-bottom:6px}
+.qs-ss{font-size:9px}.qs-sv{font-size:14px;font-weight:600;margin-top:1px}
+.qs-ssub{font-size:8px;color:var(--t3);font-weight:400;margin-left:3px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:var(--bdr);border-radius:2px;cursor:pointer;margin:8px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--grn);cursor:pointer;box-shadow:0 0 6px #00e67644}
+.qs-abar{display:flex;border-radius:3px;overflow:hidden;height:4px;margin-bottom:14px}
+.qs-bc{background:linear-gradient(90deg,var(--grn),var(--grn2));transition:width .3s}
+.qs-bs{background:linear-gradient(90deg,var(--gld),#ff8800);transition:width .3s}
+.qs-go{width:100%;background:linear-gradient(135deg,var(--grn),var(--grn2));border:none;border-radius:6px;padding:11px;font:700 11px var(--ff);color:var(--bg);cursor:pointer;letter-spacing:2px;transition:all .2s}
+.qs-go:hover{box-shadow:0 0 20px #00e67630}
+.qs-ft{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:8px;color:var(--t5);letter-spacing:1px;margin-top:14px}
+
+.mdl-ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:999;padding:16px}
+.mdl{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:20px;max-width:400px;width:100%}
+.mdl h2{font-size:12px;font-weight:600;color:var(--grn);letter-spacing:2px;margin-bottom:4px}
+.mdl p{font-size:10px;color:var(--t3);line-height:1.6;margin-bottom:12px}
+.mdl .steps{font-size:9px;color:var(--t3);line-height:2.2}.mdl .steps b{color:var(--grn);font-weight:500}
+.mdl-skip{background:none;border:none;color:var(--t4);font:400 9px var(--ff);cursor:pointer;margin-top:8px;letter-spacing:1px}
+@media(max-width:1000px){.pnl-r{display:none}}
+@media(max-width:750px){.pnl-l{display:none}.hdr-tabs{display:none}}
+</style>
+</head>
+<body>
+<div id="mdl" class="mdl-ov hidden"><div class="mdl" onclick="event.stopPropagation()">
+  <h2>MARKET DATA FEED</h2>
+  <p>Connect Finnhub for live institutional-grade data across equities, indices, volatility, credit, rates, and commodities.</p>
+  <div class="steps">1. Visit <b>finnhub.io/register</b><br>2. Create free account (no card)<br>3. Copy API key → paste below</div>
+  <div class="qs-irow" style="margin-top:12px"><input type="text" id="keyIn" placeholder="Finnhub API key..." style="font-size:11px;padding:7px 4px"><button onclick="connectKey()" class="send on" style="cursor:pointer;padding:7px 12px">CONNECT</button></div>
+  <button class="mdl-skip" onclick="closeMdl()">SKIP — CONTINUE WITHOUT LIVE DATA</button>
+</div></div>
+
+<div class="ticker"><div class="tkr-track" id="tkr"></div></div>
+
+<div class="hdr">
+  <div class="hdr-logo">α</div>
+  <div><div class="hdr-brand">ALPHA ENGINE</div><div class="hdr-sub">WEALTH ADVISORY TERMINAL v3.0</div></div>
+  <div class="hdr-sep"></div>
+  <div class="hdr-tabs">
+    <button class="hdr-tab on" data-t="advisor">ADVISOR</button>
+    <button class="hdr-tab" data-t="research">RESEARCH</button>
+    <button class="hdr-tab" data-t="risk">RISK</button>
+    <button class="hdr-tab" data-t="macro">MACRO</button>
+  </div>
+  <div class="hdr-right">
+    <span id="portBadge" class="hdr-badge badge-port hidden"></span>
+    <span id="statusBadge" class="hdr-badge badge-off">● OFFLINE</span>
+    <button class="hdr-btn" onclick="openMdl()">⚙ FEED</button>
+    <button class="hdr-btn" onclick="logout()" style="color:var(--red); border-color:#ff525233; background:var(--redd); margin-left: 4px;">LOGOUT</button>
+  </div>
+</div>
+
+<div class="main">
+<div class="pnl pnl-l">
+  <div class="pnl-hdr">MARKET INTEL <span class="pnl-tag" id="liveTag">OFFLINE</span></div>
+  <div class="pnl-scroll">
+    <div class="sec"><div class="sec-title">INDICES & MACRO</div><div id="idxList"></div></div>
+    <div class="sec"><div class="sec-title">MARKET REGIME</div><div id="regimeArea"></div></div>
+    <div class="sec"><div class="sec-title">CROSS-ASSET SIGNALS</div><div id="sigArea"></div></div>
+    <div class="sec"><div class="sec-title">SECTOR ROTATION</div><div id="secList"></div></div>
+  </div>
+</div>
+
+<div class="pnl pnl-c">
+  <div id="qs" class="qs"><div class="qs-in">
+    <div class="qs-glow"><div class="qs-ico">α</div></div>
+    <div class="qs-t">DEPLOY CAPITAL</div>
+    <div class="qs-st">Institutional-grade AI wealth advisory. Core-satellite strategy.<br>Benchmarked against the S&P 500. Real-time regime detection.</div>
+    <div class="qs-box">
+      <label class="qs-lbl">MONTHLY DEPLOYMENT</label>
+      <div class="qs-irow"><span class="dol">$</span><input type="number" id="amtIn" value="1000" oninput="updQS()"></div>
+      <div class="qs-pre" id="presets"></div>
+      <label class="qs-lbl">CORE / SATELLITE ALLOCATION</label>
+      <div class="qs-sbox">
+        <div class="qs-sh">
+          <div class="qs-ss"><span style="color:var(--grn)">CORE</span> <span style="color:var(--t4)">S&P 500</span><div class="qs-sv" style="color:var(--grn)"><span id="qCP">75</span>%<span class="qs-ssub" id="qCA">$750</span></div></div>
+          <div class="qs-ss" style="text-align:right"><span style="color:var(--gld)">SATELLITE</span> <span style="color:var(--t4)">Alpha</span><div class="qs-sv" style="color:var(--gld)"><span id="qSP">25</span>%<span class="qs-ssub" id="qSA">$250</span></div></div>
+        </div>
+        <input type="range" id="cSlider" min="60" max="90" value="75" oninput="updQS()">
+      </div>
+      <div class="qs-abar"><div class="qs-bc" id="qBC" style="width:75%"></div><div class="qs-bs" id="qBS" style="width:25%"></div></div>
+      <button class="qs-go" onclick="deploy()">INITIATE ANALYSIS →</button>
+    </div>
+    <div class="qs-ft"><span>◆ LIVE FEEDS</span><span>◆ REGIME DETECTION</span><span>◆ GOLDMAN-GRADE AI</span><span>◆ S&P BENCHMARK</span></div>
+  </div></div>
+
+  <div id="chatWrap" class="hidden" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div id="chatArea" class="chat-scroll"></div>
+    <div class="inp-area">
+      <div class="qa-row" id="qaRow"></div>
+      <div class="inp-row"><input type="text" id="chatIn" placeholder="Institutional-grade query..." onkeydown="if(event.key==='Enter')doSend()" oninput="updSend()"><button id="sendBtn" class="send" onclick="doSend()">SEND</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="pnl pnl-r" style="border-right:none">
+  <div class="pnl-hdr">PORTFOLIO <span class="pnl-tag" id="rTag">—</span></div>
+  <div class="pnl-scroll">
+    <div class="sec">
+      <div class="sec-title">ALLOCATION</div>
+      <div class="alloc-donut" id="donut" style="background:conic-gradient(var(--grn) 0% 75%,var(--gld) 75% 100%)"><div class="alloc-inner"><div class="alloc-pct" id="dPct">75%</div><div class="alloc-lbl">CORE</div></div></div>
+      <div class="alloc-legend"><span><span class="alloc-dot" style="background:var(--grn)"></span>Core VOO</span><span><span class="alloc-dot" style="background:var(--gld)"></span>Satellite</span></div>
+    </div>
+    <div class="sec">
+      <div class="sec-title">RISK METRICS</div>
+      <div id="riskMetrics">
+        <div class="metric-row"><span class="metric-label">Benchmark</span><span class="metric-val">S&P 500 (VOO)</span></div>
+        <div class="metric-row"><span class="metric-label">Hurdle Rate</span><span class="metric-val" style="color:var(--gld)">+300bps</span></div>
+        <div class="metric-row"><span class="metric-label">Max Positions</span><span class="metric-val">5 satellite</span></div>
+        <div class="metric-row"><span class="metric-label">Regime</span><span class="metric-val" id="rR">—</span></div>
+        <div class="metric-row"><span class="metric-label">VIX</span><span class="metric-val" id="rV">—</span></div>
+        <div class="metric-row"><span class="metric-label">Sector Lead</span><span class="metric-val" id="rSL">—</span></div>
+        <div class="metric-row"><span class="metric-label">Sector Lag</span><span class="metric-val" id="rSG">—</span></div>
+        <div class="metric-row"><span class="metric-label">Credit</span><span class="metric-val" id="rC">—</span></div>
+        <div class="metric-row"><span class="metric-label">Rates</span><span class="metric-val" id="rT">—</span></div>
+        <div class="metric-row"><span class="metric-label">Dollar</span><span class="metric-val" id="rD">—</span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-title">WATCHLIST</div>
+      <div id="wlArea"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-title">SESSION LOG</div>
+      <div id="sessLog" style="font-size:8px;color:var(--t4);line-height:1.8"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ==========================================
+// ⚠️ PASTE YOUR SUPABASE CREDENTIALS HERE
+// ==========================================
+const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL'; // Should start with https://
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+let sb = null;
+let sessionUser = null;
+
+// Wrap Supabase initialization to prevent crashes if placeholders are still present
+try {
+    if (SUPABASE_URL.startsWith('http')) {
+        sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    } else {
+        console.warn("⚠️ Supabase credentials not configured. Running in offline/preview mode.");
+    }
+} catch (e) {
+    console.error("Supabase init error:", e);
+}
+
+async function checkAuth() {
+  if (!sb) return; // Skip auth check if Supabase is not initialized
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    window.location.replace('login.html'); // Bounce unauthenticated users
+    return;
+  }
+  sessionUser = session.user;
+  loadProfile();
+}
+
+async function loadProfile() {
+  if (!sb || !sessionUser) return;
+  const { data, error } = await sb.from('profiles').select('*').eq('id', sessionUser.id).single();
+  if (data) {
+    if (data.finnhub_key) {
+      document.getElementById('keyIn').value = data.finnhub_key;
+      connectKey(); // Auto-connect feed if key exists
+    }
+    if (data.monthly_deployment) {
+      document.getElementById('amtIn').value = data.monthly_deployment;
+    }
+    if (data.core_pct) {
+      document.getElementById('cSlider').value = data.core_pct;
+    }
+    updQS();
+  }
+}
+
+async function saveProfile(updates) {
+  if(!sb || !sessionUser) return;
+  updates.id = sessionUser.id;
+  updates.updated_at = new Date();
+  await sb.from('profiles').upsert(updates);
+}
+
+async function logout() {
+  if (!sb) {
+     window.location.replace('login.html');
+     return;
+  }
+  await sb.auth.signOut();
+  window.location.replace('login.html');
+}
+
+const apiKey = ""; // System injected automatically
+const FH="https://finnhub.io/api/v1";
+let key="",Q={},SQ={},lastUpd=null,st="off",msgs=[],busy=false,corePct=75,port=null,tmr=null,logs=[];
+
+// --- SUPABASE DATA LOGGING ---
+async function logEvent(type, data) {
+  if (!sb || !sessionUser) return; 
+  try {
+    await sb.from('behavioral_events').insert({
+      user_id: sessionUser.id,
+      event_type: type,
+      event_data: data
+    });
+  } catch(e) { console.error("Event log failed", e); }
+}
+
+async function logDeployment(amt, core) {
+  if (!sb || !sessionUser) return;
+  try {
+    await sb.from('deployments').insert({
+      user_id: sessionUser.id,
+      amount: amt,
+      core_pct: core
+    });
+  } catch(e) { console.error("Deployment log failed", e); }
+}
+// -----------------------------
+
+const IDX=[{s:"SPY",n:"S&P 500",hl:1},{s:"QQQ",n:"NASDAQ 100"},{s:"DIA",n:"DOW 30"},{s:"IWM",n:"RUSSELL 2K"},{s:"VIX",n:"CBOE VIX"},{s:"GLD",n:"GOLD"},{s:"TLT",n:"20Y TREASURY"},{s:"HYG",n:"HIGH YIELD"},{s:"UUP",n:"US DOLLAR"}];
+const SEC=[{s:"XLK",n:"Technology"},{s:"XLV",n:"Healthcare"},{s:"XLF",n:"Financials"},{s:"XLE",n:"Energy"},{s:"XLY",n:"Cons Disc"},{s:"XLP",n:"Cons Stpl"},{s:"XLI",n:"Industrials"},{s:"XLRE",n:"Real Estate"},{s:"XLU",n:"Utilities"},{s:"XLC",n:"Commun."},{s:"XLB",n:"Materials"}];
+const WL=["AAPL","MSFT","NVDA","GOOGL","AMZN","META","AVGO","LLY","JPM","V"];
+const PRE=[500,1000,2000,3000,5000,10000,13000];
+const QAS=["Optimal satellite allocation given current regime?","Full sector rotation analysis","Asymmetric risk/reward setups right now","Stress test satellites against 20% drawdown","Risk-adjusted alpha vs 100% VOO","Wide-moat compounders below intrinsic value","Credit spreads & yield curve recession signals","Max-conviction 3-position satellite portfolio"];
+
+const SYS=`You are ALPHA ENGINE — an institutional-grade AI wealth advisory system operating at the caliber of Goldman Sachs Private Wealth Management, JPMorgan Asset Management, and Bridgewater Associates.
+
+You are a senior wealth strategist with CFA-level expertise in: macro regime analysis (growth/inflation/rates/liquidity), quantitative portfolio construction (MPT, Black-Litterman concepts), fundamental equity research (DCF, comps, FCF yield, ROIC/WACC), behavioral finance (prospect theory, disposition effect), sector rotation (economic cycle positioning), and risk management (Kelly Criterion concepts, correlation, tail risk).
+
+CORE-SATELLITE FRAMEWORK:
+CORE: S&P 500 index (VOO) — non-negotiable market exposure.
+SATELLITE: 3-5 concentrated high-conviction positions. Each MUST clear 300bps expected annual alpha over VOO.
+Every recommendation benchmarked against 100% VOO counterfactual.
+
+REGIME FRAMEWORK (from live VIX):
+VIX <14: COMPLACENT — reduce satellite risk, favor quality
+VIX 14-18: GOLDILOCKS — standard deployment, quality growth
+VIX 18-25: ELEVATED — raise conviction threshold
+VIX 25-35: FEAR — deploy into dislocated quality (alpha zone)
+VIX >35: CRISIS — maximum aggression on blue-chip quality
+
+Cross-confirm with: HYG (credit), TLT (rates/flight-to-safety), UUP (dollar), GLD (fear hedging).
+
+For EACH satellite pick, analyze:
+1. MACRO OVERLAY — regime impact on thesis
+2. FUNDAMENTALS — revenue growth, margins, FCF, ROIC, moat
+3. VALUATION — Fwd P/E, PEG, EV/EBITDA, FCF yield vs 5yr avg & peers
+4. CATALYSTS — specific 0-12 month drivers
+5. RISK — key risks, max drawdown scenario, correlation
+6. CONVICTION — HIGH (★★★ full), MODERATE (★★☆ half), SPECULATIVE (★☆☆ quarter)
+
+Response structure for deployments:
+━━ MARKET REGIME ASSESSMENT ━━ (S&P level, VIX regime, cross-asset signals, sector leadership)
+━━ CAPITAL DEPLOYMENT ORDER ━━ (Core $ → VOO, Satellite table with tickers/amounts/conviction/catalysts)
+━━ POSITION ANALYSIS ━━ (Full institutional depth per pick)
+━━ BENCHMARK CHECK ━━ ("If 100% VOO instead..." — honest assessment)
+━━ RISK MANAGEMENT ━━ (Portfolio drawdown budget, correlations, rebalancing signals)
+
+RULES: Use EXACT prices from live data. Quantify uncertainty. If 100% VOO is optimal, say so. Write like a Goldman research note — institutional tone, no emojis. Challenge consensus. Every claim falsifiable.
+
+⚠️ AI research for educational purposes. Not personalized financial advice.`;
+
+const f2=n=>n!=null?n.toFixed(2):"—";
+const fP=n=>n!=null?(n>=0?"+":"")+n.toFixed(2)+"%":"—";
+const cP=n=>n==null?"nt":n>=0?"up":"dn";
+const cC=n=>n==null?"var(--t3)":n>=0?"var(--grn)":"var(--red)";
+const fM=t=>t?t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>'):"";
+const ts=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const lg=m=>{logs.unshift(ts()+" "+m);if(logs.length>20)logs.length=20;document.getElementById("sessLog").innerHTML=logs.map(l=>"<div>"+l+"</div>").join("")};
+
+async function fq(s){try{const r=await fetch(FH+"/quote?symbol="+s+"&token="+key);const d=await r.json();return d.c>0?{p:d.c,ch:d.dp,h:d.h,l:d.l,o:d.o,pc:d.pc}:null}catch{return null}}
+async function batch(a){const R={};for(let i=0;i<a.length;i+=4){const b=a.slice(i,i+4);const d=await Promise.all(b.map(s=>fq(s).then(r=>({s,r}))));d.forEach(x=>{if(x.r)R[x.s]=x.r});if(i+4<a.length)await new Promise(r=>setTimeout(r,280))}return R}
+async function refresh(){if(!key)return;st="wait";updNav();lg("Fetching market data...");try{const[a,b,c]=await Promise.all([batch(IDX.map(x=>x.s)),batch(SEC.map(x=>x.s)),batch(WL)]);Object.assign(Q,a,c);SQ=b;lastUpd=new Date();st="on";lg("Live feed connected ✓")}catch(e){st="off";lg("Feed error")}updNav();rTkr();rLeft();rRight()}
+
+function rTkr(){const el=document.getElementById("tkr");const items=[...IDX,...SEC.slice(0,4)].map(x=>{const q=Q[x.s]||SQ[x.s];const h=x.hl?" hl":"";return q?'<span class="tkr-i"><span class="tkr-s'+h+'">'+x.s+'</span><span class="tkr-p">'+f2(q.p)+'</span><span class="'+cP(q.ch)+'">'+fP(q.ch)+'</span></span>':'<span class="tkr-i"><span class="tkr-s'+h+'">'+x.s+'</span><span class="tkr-p">'+(x.n||"")+'</span></span>'}).join("");el.innerHTML=items+items}
+
+function rLeft(){
+  document.getElementById("idxList").innerHTML=IDX.map(x=>{const q=Q[x.s];return'<div class="idx-row"><span class="idx-sym'+(x.hl?' hl':'')+'">'+x.s+'</span><span class="idx-nm">'+x.n+'</span><span class="idx-px">'+(q?f2(q.p):"—")+'</span><span class="idx-ch '+cP(q?.ch)+'">'+(q?fP(q.ch):"—")+'</span></div>'}).join("");
+  document.getElementById("liveTag").textContent=lastUpd?"LIVE "+lastUpd.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):"OFFLINE";
+  const vix=Q["VIX"],ra=document.getElementById("regimeArea");
+  if(vix){const v=vix.p;let nm,col,desc,pct;if(v<14){nm="COMPLACENT";col="var(--blu)";desc="Low vol — reduce satellite speculation, favor quality.";pct=12}else if(v<18){nm="GOLDILOCKS";col="var(--grn)";desc="Normal risk — standard core-satellite deployment.";pct=30}else if(v<25){nm="ELEVATED";col="var(--gld)";desc="Above-avg uncertainty — raise conviction threshold.";pct=55}else if(v<35){nm="FEAR";col="var(--red)";desc="Significant fear — deploy into dislocated quality.";pct=78}else{nm="CRISIS";col="var(--prp)";desc="Extreme dislocation — max aggression on blue-chip quality.";pct=95}
+  ra.innerHTML='<div class="regime"><div class="regime-head"><div class="regime-dot" style="background:'+col+'"></div><div class="regime-name" style="color:'+col+'">'+nm+'</div><div class="regime-vix">VIX '+f2(v)+'</div></div><div class="regime-desc">'+desc+'</div><div class="regime-bar"><div class="regime-fill" style="width:'+pct+'%;background:'+col+'"></div></div></div>'}
+  else{ra.innerHTML='<div class="regime"><div class="regime-head"><div class="regime-dot" style="background:var(--t4)"></div><div class="regime-name" style="color:var(--t3)">AWAITING</div></div><div class="regime-desc">Connect feed for regime detection</div><div class="regime-bar"><div class="regime-fill" style="width:50%;background:var(--t4)"></div></div></div>'}
+  const tlt=Q["TLT"],hyg=Q["HYG"],uup=Q["UUP"],gld=Q["GLD"];const sigs=[];
+  if(tlt){const d=tlt.ch>=0;sigs.push({n:"Rates (TLT)",v:fP(tlt.ch),c:cC(tlt.ch),tag:d?"DOVISH":"HAWKISH",tc:d?"var(--grn)":"var(--red)"})}
+  if(hyg){const d=hyg.ch>=0;sigs.push({n:"Credit (HYG)",v:fP(hyg.ch),c:cC(hyg.ch),tag:d?"RISK-ON":"STRESS",tc:d?"var(--grn)":"var(--red)"})}
+  if(uup){const d=uup.ch>=0;sigs.push({n:"Dollar (UUP)",v:fP(uup.ch),c:cC(uup.ch),tag:d?"STRONG":"WEAK",tc:d?"var(--gld)":"var(--blu)"})}
+  if(gld){const d=gld.ch>=0;sigs.push({n:"Gold (GLD)",v:fP(gld.ch),c:cC(gld.ch),tag:d?"HAVEN":"RISK-ON",tc:d?"var(--gld)":"var(--grn)"})}
+  document.getElementById("sigArea").innerHTML=sigs.length?sigs.map(s=>'<div class="sig-row"><span class="sig-nm">'+s.n+'</span><span class="sig-val" style="color:'+s.c+'">'+s.v+'</span><span class="sig-tag" style="background:'+s.tc+'22;color:'+s.tc+'">'+s.tag+'</span></div>').join(""):'<div style="font-size:9px;color:var(--t4)">Awaiting feed</div>';
+  const sorted=[...SEC].sort((a,b)=>(SQ[b.s]?.ch||0)-(SQ[a.s]?.ch||0));
+  document.getElementById("secList").innerHTML=sorted.map(s=>{const q=SQ[s.s];const ch=q?.ch;const w=ch!=null?Math.min(Math.abs(ch)*25,100):0;const c=cC(ch);return'<div class="sec-row"><span class="sec-nm">'+s.n+'</span><div class="sec-bar-w"><div class="sec-bar-f" style="width:'+w+'%;background:'+c+'"></div></div><span class="sec-val" style="color:'+c+'">'+(ch!=null?fP(ch):"—")+'</span></div>'}).join("")}
+
+function rRight(){
+  const sat=100-corePct;document.getElementById("donut").style.background="conic-gradient(var(--grn) 0% "+corePct+"%,var(--gld) "+corePct+"% 100%)";document.getElementById("dPct").textContent=corePct+"%";
+  document.getElementById("rTag").textContent=port?"$"+port.amt.toLocaleString()+"/mo":"—";
+  const vix=Q["VIX"];if(vix){const v=vix.p;let nm;if(v<14)nm="COMPLACENT";else if(v<18)nm="GOLDILOCKS";else if(v<25)nm="ELEVATED";else if(v<35)nm="FEAR";else nm="CRISIS";const el=document.getElementById("rR");el.textContent=nm;el.style.color=v<14?"var(--blu)":v<18?"var(--grn)":v<25?"var(--gld)":v<35?"var(--red)":"var(--prp)";document.getElementById("rV").textContent=f2(v);document.getElementById("rV").style.color=cC(-v+20)}
+  const sorted=[...SEC].sort((a,b)=>(SQ[b.s]?.ch||0)-(SQ[a.s]?.ch||0));
+  if(sorted.length&&SQ[sorted[0].s]){const t=sorted[0],b=sorted[sorted.length-1];document.getElementById("rSL").textContent=t.n;document.getElementById("rSL").style.color="var(--grn)";document.getElementById("rSG").textContent=b.n;document.getElementById("rSG").style.color="var(--red)"}
+  const hyg=Q["HYG"],tlt=Q["TLT"],uup=Q["UUP"];
+  if(hyg){document.getElementById("rC").textContent=hyg.ch>=0?"IMPROVING":"TIGHTENING";document.getElementById("rC").style.color=cC(hyg.ch)}
+  if(tlt){document.getElementById("rT").textContent=tlt.ch>=0?"FALLING":"RISING";document.getElementById("rT").style.color=tlt.ch>=0?"var(--grn)":"var(--red)"}
+  if(uup){document.getElementById("rD").textContent=uup.ch>=0?"STRONG":"WEAK";document.getElementById("rD").style.color=uup.ch>=0?"var(--gld)":"var(--blu)"}
+  document.getElementById("wlArea").innerHTML=WL.map(s=>{const q=Q[s];return'<div class="wl-row" onclick="sendQ(\'Deep analysis on '+s+' — valuation, moat, catalysts, 300bps hurdle test\')"><span class="wl-sym">'+s+'</span><span class="wl-px">'+(q?f2(q.p):"—")+'</span><span class="wl-ch '+cP(q?.ch)+'">'+(q?fP(q.ch):"—")+'</span></div>'}).join("")}
+
+function updNav(){const b=document.getElementById("statusBadge");if(st==="on"){b.className="hdr-badge badge-on";b.textContent="● LIVE"}else if(st==="wait"){b.className="hdr-badge badge-off";b.textContent="● ..."}else{b.className="hdr-badge badge-off";b.textContent="● OFFLINE"}}
+
+document.querySelectorAll(".hdr-tab").forEach(t=>t.addEventListener("click",function(){document.querySelectorAll(".hdr-tab").forEach(x=>x.classList.remove("on"));this.classList.add("on");const tab=this.dataset.t;logEvent('tab_click', tab);if(tab==="research")sendQ("Execute comprehensive sector rotation and thematic analysis. Identify the 3 strongest secular trends for 12-month outperformance. Use live data and web search for current valuations.");if(tab==="risk")sendQ("Full risk assessment: VIX regime implications, HYG credit spreads, TLT yield curve signals, UUP dollar impact, cross-asset correlations, max drawdown scenarios. Quantify expected return vs 100% VOO.");if(tab==="macro")sendQ("Comprehensive macro briefing: growth/inflation/rates/liquidity regime from all market signals. Yield curve recession probability. How should this inform sector allocation and satellite selection?")}));
+
+function initPre(){document.getElementById("presets").innerHTML=PRE.map(p=>'<button class="qs-pb'+(p===1000?' on':'')+'" onclick="setPre('+p+',this)">$'+(p>=1000?(p/1000)+"K":p)+'</button>').join("")}
+function setPre(v,el){document.getElementById("amtIn").value=v;document.querySelectorAll(".qs-pb").forEach(b=>b.classList.remove("on"));el.classList.add("on");updQS()}
+function updQS(){const a=parseFloat(document.getElementById("amtIn").value)||0;corePct=parseInt(document.getElementById("cSlider").value);const s=100-corePct;document.getElementById("qCP").textContent=corePct;document.getElementById("qSP").textContent=s;document.getElementById("qCA").textContent="$"+Math.round(a*corePct/100).toLocaleString();document.getElementById("qSA").textContent="$"+Math.round(a*s/100).toLocaleString();document.getElementById("qBC").style.width=corePct+"%";document.getElementById("qBS").style.width=s+"%";rRight()}
+
+function deploy(){const a=parseFloat(document.getElementById("amtIn").value);if(!a||a<=0)return;const s=100-corePct,core=Math.round(a*corePct/100),sat=a-core;port={amt:a,core:core,sat:sat};document.getElementById("portBadge").classList.remove("hidden");document.getElementById("portBadge").textContent="C:$"+core.toLocaleString()+" S:$"+sat.toLocaleString();document.getElementById("qs").classList.add("hidden");document.getElementById("chatWrap").classList.remove("hidden");document.getElementById("chatWrap").style.display="flex";initQA();lg("Deployment initiated: $"+a.toLocaleString());rRight();
+if(typeof saveProfile !== 'undefined') saveProfile({monthly_deployment: a, core_pct: corePct});
+logDeployment(a, corePct);
+logEvent('deploy_capital', `$${a} at ${corePct}% Core`);
+sendMsg("Deploying $"+a.toLocaleString()+" this month via Charles Schwab.\n\nCORE ("+corePct+"%): $"+core.toLocaleString()+" → VOO (Vanguard S&P 500 ETF)\nSATELLITE ("+(100-corePct)+"%): $"+sat.toLocaleString()+" → Your institutional-grade recommendations\n\nExecute full analysis:\n1. Assess current market regime using all live signals (VIX, credit, rates, dollar, gold, sectors)\n2. Run sector rotation model\n3. Use web search for current earnings data, analyst consensus, recent catalysts\n4. Provide 3-5 satellite recommendations with full Goldman-grade conviction framework\n5. Benchmark entire satellite portfolio against 100% VOO\n6. Position-level risk assessment with max drawdown scenarios")}
+
+function initQA(){document.getElementById("qaRow").innerHTML=QAS.map(q=>'<button class="qa-btn" onclick="sendQ(\''+q.replace(/'/g,"\\'")+'\')">'+q.slice(0,48)+(q.length>48?"...":"")+'</button>').join("")}
+function sendQ(t){if(!busy){ logEvent('qa_click', t); sendMsg(t); }}
+
+function buildCtx(){let c="\n\n═══ LIVE MARKET DATA — "+new Date().toLocaleString()+" ═══\n";if(Object.keys(Q).length){c+="\nINDICES:\n";IDX.forEach(x=>{const q=Q[x.s];if(q)c+="  "+x.s+" ("+x.n+"): $"+f2(q.p)+" "+fP(q.ch)+" Range:$"+f2(q.l)+"-$"+f2(q.h)+"\n"})}if(Object.keys(SQ).length){c+="\nSECTORS (best→worst):\n";[...SEC].sort((a,b)=>(SQ[b.s]?.ch||0)-(SQ[a.s]?.ch||0)).forEach((s,i)=>{const q=SQ[s.s];if(q)c+="  "+(i+1)+". "+s.n+" ("+s.s+") "+fP(q.ch)+"\n"})}
+const vix=Q["VIX"];if(vix){const v=vix.p;c+="\nREGIME: VIX "+f2(v)+" → "+(v<14?"COMPLACENT":v<18?"GOLDILOCKS":v<25?"ELEVATED":v<35?"FEAR":"CRISIS")+"\n"}
+c+="\nSIGNALS:\n";const tlt=Q["TLT"],hyg=Q["HYG"],uup=Q["UUP"],gld=Q["GLD"];
+if(tlt)c+="  Rates(TLT): "+fP(tlt.ch)+" → "+(tlt.ch>=0?"dovish":"hawkish")+"\n";
+if(hyg)c+="  Credit(HYG): "+fP(hyg.ch)+" → "+(hyg.ch>=0?"risk-on":"stress")+"\n";
+if(uup)c+="  Dollar(UUP): "+fP(uup.ch)+" → "+(uup.ch>=0?"strong":"weak")+"\n";
+if(gld)c+="  Gold(GLD): "+fP(gld.ch)+"\n";
+if(WL.some(s=>Q[s])){c+="\nWATCHLIST:\n";WL.forEach(s=>{const q=Q[s];if(q)c+="  "+s+": $"+f2(q.p)+" "+fP(q.ch)+"\n"})}
+c+="\n═══════════════════════════════════\n";return c}
+
+function renderChat(){const el=document.getElementById("chatArea");let h=msgs.map(m=>{const t=m.ts||"";if(m.role==="user")return'<div class="msg usr"><div class="msg-body"><div class="msg-bbl">'+fM(m.content)+'</div><div class="msg-ts" style="text-align:right">'+t+'</div></div></div>';return'<div class="msg"><div class="msg-avi">α</div><div class="msg-body"><div class="msg-bbl">'+fM(m.content)+'</div><div class="msg-ts">'+t+'</div></div></div>'}).join("");if(busy)h+='<div class="msg"><div class="msg-avi">α</div><div class="typing"><span></span><span></span><span></span><span class="typing-txt">Executing institutional analysis...</span></div></div>';el.innerHTML=h;el.scrollTop=el.scrollHeight}
+
+function updSend(){const b=document.getElementById("sendBtn"),i=document.getElementById("chatIn");i.value.trim()&&!busy?b.classList.add("on"):b.classList.remove("on")}
+
+// Add exponential backoff for API robustness
+async function fetchWithRetry(url, options, retries = 5) {
+    const delays = [1000, 2000, 4000, 8000, 16000];
+    for (let i = 0; i < retries; i++) {
+        try {
+            const response = await fetch(url, options);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return await response.json();
+        } catch (e) {
+            if (i === retries - 1) throw e;
+            await new Promise(res => setTimeout(res, delays[i]));
+        }
+    }
+}
+
+async function sendMsg(text){
+    if(busy) return;
+    msgs.push({role:"user",content:text,ts:ts()});
+    busy=true;
+    renderChat();
+    document.getElementById("chatIn").value="";
+    updSend();
+    lg("Query submitted...");
+
+    try {
+        const ctx=buildCtx();
+        
+        // Map messages to Gemini format
+        const geminiMsgs = msgs.map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }]
+        }));
+
+        const payload = {
+            contents: geminiMsgs,
+            systemInstruction: { parts: [{ text: SYS + ctx }] },
+            tools: [{ google_search: {} }] // Added google search capabilities
+        };
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        
+        const d = await fetchWithRetry(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+
+        const reply = d.candidates?.[0]?.content?.parts?.[0]?.text || "Analysis unavailable.";
+        msgs.push({role:"assistant", content:reply, ts:ts()});
+        lg("Analysis complete ✓");
+    } catch(e) {
+        msgs.push({role:"assistant", content:"Error: " + e.message, ts:ts()});
+        lg("Error: " + e.message);
+    }
+    
+    busy=false;
+    renderChat();
+    updSend();
+}
+
+function doSend(){const i=document.getElementById("chatIn");if(i.value.trim()&&!busy){ logEvent('chat_input', i.value.trim()); sendMsg(i.value.trim()); }}
+
+function openMdl(){document.getElementById("mdl").classList.remove("hidden")}
+function closeMdl(){document.getElementById("mdl").classList.add("hidden")}
+function connectKey(){const k=document.getElementById("keyIn").value.trim();if(!k)return;key=k;closeMdl();lg("Connecting feed...");refresh();tmr=setInterval(refresh,30000); if(typeof saveProfile !== 'undefined') saveProfile({finnhub_key: key});}
+
+(function(){
+checkAuth();
+initPre();updQS();rTkr();rLeft();rRight();
+document.getElementById("idxList").innerHTML=IDX.map(x=>'<div class="idx-row"><span class="idx-sym'+(x.hl?' hl':'')+'">'+x.s+'</span><span class="idx-nm">'+x.n+'</span><span class="idx-px">—</span><span class="idx-ch nt">—</span></div>').join("");
+document.getElementById("secList").innerHTML=SEC.map(s=>'<div class="sec-row"><span class="sec-nm">'+s.n+'</span><div class="sec-bar-w"><div class="sec-bar-f" style="width:0"></div></div><span class="sec-val nt">—</span></div>').join("");
+document.getElementById("wlArea").innerHTML=WL.map(s=>'<div class="wl-row"><span class="wl-sym">'+s+'</span><span class="wl-px">—</span><span class="wl-ch nt">—</span></div>').join("");
+lg("Terminal initialized v3.0");lg("Awaiting market data feed");setTimeout(openMdl,500)})();
+</script>
+</body>
+</html>

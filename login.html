@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>α Alpha Engine — Secure Login</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>α</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#060809;--bg2:#0b0e12;--bg3:#10151b;--bg4:#151c25;
+  --srf:#1a2332;--srf2:#1f2b3c;
+  --bdr:#1a2636;--bdr2:#253545;--bdr3:#304a60;
+  --grn:#00e676;--grn2:#00c853;--grnd:#00e67622;--grnb:#00e67608;
+  --red:#ff5252;--redd:#ff525222;
+  --gld:#ffd740;--gldd:#ffd74022;
+  --blu:#448aff;--blud:#448aff22;
+  --cyn:#18ffff;--prp:#e040fb;
+  --t1:#e4eaf0;--t2:#94a8bc;--t3:#5c7489;--t4:#3a4f63;--t5:#263442;
+  --ff:'JetBrains Mono',monospace;--fs:'Inter',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--fs);height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased;}
+
+/* Minimal Header */
+.hdr{position:absolute;top:0;left:0;width:100%;display:flex;align-items:center;padding:12px 24px;border-bottom:1px solid var(--bdr);background:var(--bg);gap:12px;}
+.hdr-logo{width:32px;height:32px;background:linear-gradient(135deg,var(--grn),var(--grn2));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--bg);box-shadow:0 0 12px #00e67630;font-family:var(--ff);}
+.hdr-brand{font-weight:600;font-size:14px;color:var(--grn);letter-spacing:2.5px;font-family:var(--ff);text-decoration:none;}
+.hdr-right{margin-left:auto;}
+.hdr-link{font-size:11px;font-weight:500;color:var(--t3);text-decoration:none;letter-spacing:1px;font-family:var(--ff);transition:color 0.2s;}
+.hdr-link:hover{color:var(--t1);}
+
+/* Auth Box */
+.auth-wrapper{width:100%;max-width:400px;padding:20px;animation:fadeIn 0.5s ease-out;}
+.auth-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:40px 32px;box-shadow:0 20px 40px rgba(0,0,0,0.4);position:relative;overflow:hidden;}
+.auth-box::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--grn),transparent);}
+
+.auth-title{font-size:24px;font-weight:600;color:var(--t1);margin-bottom:8px;text-align:center;letter-spacing:1px;}
+.auth-sub{font-size:12px;color:var(--t3);text-align:center;margin-bottom:32px;line-height:1.5;}
+
+.input-group{margin-bottom:20px;}
+.input-label{display:block;font-size:10px;font-weight:600;color:var(--t3);margin-bottom:8px;letter-spacing:1.5px;font-family:var(--ff);}
+.input-field{width:100%;background:var(--bg);border:1px solid var(--bdr2);border-radius:6px;padding:12px 16px;color:var(--t1);font-family:var(--ff);font-size:13px;transition:all 0.2s;}
+.input-field:focus{outline:none;border-color:var(--grn);box-shadow:0 0 0 1px #00e67633;}
+
+.btn-submit{width:100%;background:linear-gradient(135deg,var(--grn),var(--grn2));border:none;color:var(--bg);padding:14px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:2px;font-family:var(--ff);cursor:pointer;transition:all 0.2s;margin-top:12px;}
+.btn-submit:hover{box-shadow:0 0 20px #00e67640;}
+.btn-submit:disabled{background:var(--bdr2);color:var(--t4);cursor:not-allowed;box-shadow:none;}
+
+.auth-toggle{text-align:center;margin-top:24px;font-size:12px;color:var(--t3);}
+.auth-toggle a{color:var(--grn);text-decoration:none;font-weight:500;cursor:pointer;}
+.auth-toggle a:hover{text-decoration:underline;}
+
+.msg-box{margin-top:16px;padding:12px;border-radius:6px;font-size:11px;font-family:var(--ff);display:none;text-align:center;}
+.msg-error{background:var(--redd);color:var(--red);border:1px solid #ff525233;display:block;}
+.msg-success{background:var(--grnd);color:var(--grn);border:1px solid #00e67633;display:block;}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <a href="landing.html" class="hdr-logo">α</a>
+  <a href="landing.html" class="hdr-brand">ALPHA ENGINE</a>
+  <div class="hdr-right">
+    <a href="landing.html" class="hdr-link">← RETURN TO HOME</a>
+  </div>
+</div>
+
+<div class="auth-wrapper">
+  <div class="auth-box">
+    <h2 class="auth-title" id="form-title">Institutional Access</h2>
+    <p class="auth-sub" id="form-sub">Sign in to deploy capital with Alpha Engine.</p>
+
+    <div class="input-group">
+      <label class="input-label">EMAIL ADDRESS</label>
+      <input type="email" id="email" class="input-field" placeholder="investor@fund.com" required>
+    </div>
+    
+    <div class="input-group">
+      <label class="input-label">PASSWORD</label>
+      <input type="password" id="password" class="input-field" placeholder="••••••••••••" required>
+    </div>
+
+    <button id="submit-btn" class="btn-submit">AUTHENTICATE</button>
+    <div id="status-msg" class="msg-box"></div>
+
+    <div class="auth-toggle" id="toggle-text">
+      Don't have an account? <a onclick="toggleMode()">Request Access</a>
+    </div>
+  </div>
+</div>
+
+<!-- Supabase SDK v2 -->
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+  // ==========================================
+  // ⚠️ PASTE YOUR SUPABASE CREDENTIALS HERE
+  // ==========================================
+  const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let isLogin = true;
+  const btn = document.getElementById('submit-btn');
+  const emailInput = document.getElementById('email');
+  const passInput = document.getElementById('password');
+  const msgBox = document.getElementById('status-msg');
+
+  window.toggleMode = () => {
+    isLogin = !isLogin;
+    document.getElementById('form-title').innerText = isLogin ? "Institutional Access" : "Request Access";
+    document.getElementById('form-sub').innerText = isLogin ? "Sign in to deploy capital with Alpha Engine." : "Create a new terminal account.";
+    btn.innerText = isLogin ? "AUTHENTICATE" : "CREATE ACCOUNT";
+    document.getElementById('toggle-text').innerHTML = isLogin 
+      ? `Don't have an account? <a onclick="toggleMode()">Request Access</a>`
+      : `Already have an account? <a onclick="toggleMode()">Authenticate</a>`;
+    msgBox.style.display = 'none';
+  };
+
+  btn.addEventListener('click', async () => {
+    const email = emailInput.value.trim();
+    const password = passInput.value;
+
+    if(!email || !password) {
+      showMsg("Please enter both email and password.", false);
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "PROCESSING...";
+    msgBox.style.display = 'none';
+
+    if (isLogin) {
+      // HANDLE SIGN IN
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        showMsg(error.message, false);
+      } else {
+        showMsg("Authentication successful. Initializing terminal...", true);
+        setTimeout(() => window.location.href = 'index.html', 1000); // Redirect to terminal
+      }
+    } else {
+      // HANDLE SIGN UP
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        showMsg(error.message, false);
+      } else {
+        showMsg("Account created! Check your email to verify (if required), or sign in.", true);
+        setTimeout(() => toggleMode(), 2000);
+      }
+    }
+    
+    btn.disabled = false;
+    btn.innerText = isLogin ? "AUTHENTICATE" : "CREATE ACCOUNT";
+  });
+
+  function showMsg(text, isSuccess) {
+    msgBox.innerText = text;
+    msgBox.className = `msg-box ${isSuccess ? 'msg-success' : 'msg-error'}`;
+  }
+
+  // Check if user is already logged in and redirect to terminal automatically
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    if (session) window.location.href = 'index.html';
+  });
+</script>
+</body>
+</html>

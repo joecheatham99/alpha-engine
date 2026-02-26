@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>α Alpha Engine — Institutional AI Wealth Management</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>α</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#060809;--bg2:#0b0e12;--bg3:#10151b;--bg4:#151c25;
+  --srf:#1a2332;--srf2:#1f2b3c;
+  --bdr:#1a2636;--bdr2:#253545;--bdr3:#304a60;
+  --grn:#00e676;--grn2:#00c853;--grnd:#00e67622;--grnb:#00e67608;
+  --red:#ff5252;--redd:#ff525222;
+  --gld:#ffd740;--gldd:#ffd74022;
+  --blu:#448aff;--blud:#448aff22;
+  --cyn:#18ffff;--prp:#e040fb;
+  --t1:#e4eaf0;--t2:#94a8bc;--t3:#5c7489;--t4:#3a4f63;--t5:#263442;
+  --ff:'JetBrains Mono',monospace;--fs:'Inter',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--fs);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+
+/* Header Reused */
+.hdr{display:flex;align-items:center;padding:12px 24px;border-bottom:1px solid var(--bdr);background:var(--bg);gap:12px;flex-shrink:0;position:fixed;top:0;width:100%;z-index:100;}
+.hdr-logo{width:32px;height:32px;background:linear-gradient(135deg,var(--grn),var(--grn2));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--bg);box-shadow:0 0 12px #00e67630;flex-shrink:0;font-family:var(--ff);}
+.hdr-brand{font-weight:600;font-size:14px;color:var(--grn);letter-spacing:2.5px;font-family:var(--ff);}
+.hdr-sub{font-size:9px;color:var(--t4);letter-spacing:1.5px;margin-top:2px;font-family:var(--ff);}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:20px;}
+.hdr-link{font-size:11px;font-weight:500;color:var(--t3);text-decoration:none;letter-spacing:1px;transition:color 0.2s;font-family:var(--ff);}
+.hdr-link:hover{color:var(--t1);}
+.hdr-btn{font-size:11px;font-weight:600;color:var(--bg);background:linear-gradient(135deg,var(--grn),var(--grn2));padding:6px 16px;border-radius:4px;text-decoration:none;letter-spacing:1px;font-family:var(--ff);transition:all 0.2s;}
+.hdr-btn:hover{box-shadow:0 0 15px #00e67640;}
+
+/* Main Layout */
+.main-content{margin-top:60px;flex:1;display:flex;flex-direction:column;}
+
+/* Hero Section */
+.hero{position:relative;padding:120px 20px 80px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;background:radial-gradient(ellipse at center top, var(--bg2) 0%, var(--bg) 100%);}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--grn),transparent);opacity:0.3;}
+.hero-tag{font-size:10px;font-weight:600;color:var(--grn);letter-spacing:3px;margin-bottom:20px;font-family:var(--ff);background:var(--grnd);border:1px solid #00e67633;padding:4px 12px;border-radius:20px;display:inline-block;animation:fadeIn 0.6s ease-out;}
+.hero-title{font-size:48px;font-weight:700;color:var(--t1);letter-spacing:-1px;margin-bottom:24px;line-height:1.1;max-width:800px;animation:fadeIn 0.8s ease-out;}
+.hero-title span{color:var(--grn);}
+.hero-desc{font-size:16px;color:var(--t3);line-height:1.6;max-width:600px;margin-bottom:40px;animation:fadeIn 1s ease-out;}
+.hero-actions{display:flex;gap:16px;animation:fadeIn 1.2s ease-out;flex-wrap:wrap;justify-content:center;}
+.btn-primary{background:linear-gradient(135deg,var(--grn),var(--grn2));color:var(--bg);padding:14px 28px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:2px;font-family:var(--ff);text-decoration:none;transition:all 0.2s;border:none;cursor:pointer;}
+.btn-primary:hover{box-shadow:0 0 25px #00e67650;transform:translateY(-2px);}
+.btn-secondary{background:var(--bg3);border:1px solid var(--bdr2);color:var(--t2);padding:14px 28px;border-radius:6px;font-size:12px;font-weight:600;letter-spacing:2px;font-family:var(--ff);text-decoration:none;transition:all 0.2s;}
+.btn-secondary:hover{border-color:var(--t3);color:var(--t1);background:var(--bg4);}
+
+/* Terminal Mockup */
+.mock-terminal{margin-top:60px;width:100%;max-width:900px;background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.5);animation:fadeIn 1.4s ease-out;text-align:left;}
+.mock-hdr{display:flex;gap:6px;padding:12px 16px;background:var(--bg3);border-bottom:1px solid var(--bdr);}
+.mock-dot{width:10px;height:10px;border-radius:50%;background:var(--bdr2);}
+.mock-dot:nth-child(1){background:var(--red);}
+.mock-dot:nth-child(2){background:var(--gld);}
+.mock-dot:nth-child(3){background:var(--grn);}
+.mock-body{padding:24px;font-family:var(--ff);font-size:12px;color:var(--t2);line-height:1.6;height:240px;position:relative;}
+.mock-line{margin-bottom:8px;opacity:0;animation:typewriter 0.1s forwards;}
+.mock-line:nth-child(1){animation-delay:1.5s;}
+.mock-line:nth-child(2){animation-delay:2.0s;}
+.mock-line:nth-child(3){animation-delay:2.5s;}
+.mock-line:nth-child(4){animation-delay:3.2s;}
+.mock-line:nth-child(5){animation-delay:3.8s;}
+.highlight{color:var(--grn);}
+.highlight-warn{color:var(--gld);}
+
+/* Features Section */
+.features{padding:100px 20px;background:var(--bg);display:flex;flex-direction:column;align-items:center;}
+.section-tag{font-size:10px;color:var(--t3);letter-spacing:3px;font-family:var(--ff);margin-bottom:16px;}
+.section-title{font-size:32px;font-weight:600;color:var(--t1);margin-bottom:60px;text-align:center;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:32px;max-width:1100px;width:100%;}
+.feat-card{background:var(--bg2);border:1px solid var(--bdr);padding:32px;border-radius:8px;transition:all 0.3s;}
+.feat-card:hover{border-color:var(--bdr2);transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,0.3);}
+.feat-icon{width:48px;height:48px;background:var(--bg3);border:1px solid var(--bdr2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--grn);margin-bottom:20px;font-family:var(--ff);}
+.feat-title{font-size:16px;font-weight:600;color:var(--t1);margin-bottom:12px;letter-spacing:1px;}
+.feat-desc{font-size:13px;color:var(--t3);line-height:1.6;}
+
+/* Call to Action */
+.cta{padding:100px 20px;background:linear-gradient(180deg, var(--bg), var(--bg2));text-align:center;border-top:1px solid var(--bdr);}
+.cta-box{max-width:600px;margin:0 auto;background:var(--bg3);border:1px solid var(--bdr2);padding:48px 32px;border-radius:12px;position:relative;overflow:hidden;}
+.cta-box::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--grn),var(--blu));}
+.cta-title{font-size:28px;font-weight:700;margin-bottom:16px;color:var(--t1);}
+.cta-desc{font-size:14px;color:var(--t3);margin-bottom:32px;line-height:1.5;}
+
+/* Footer */
+.footer{padding:40px 24px;background:var(--bg);border-top:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;font-size:11px;color:var(--t4);font-family:var(--ff);}
+.footer-links{display:flex;gap:24px;}
+.footer-links a{color:var(--t3);text-decoration:none;transition:color 0.2s;}
+.footer-links a:hover{color:var(--t1);}
+.disclaimer{width:100%;text-align:center;font-size:9px;margin-top:20px;color:var(--t5);line-height:1.5;}
+
+@keyframes typewriter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:768px){
+  .hero-title{font-size:36px;}
+  .mock-terminal{display:none;}
+  .hdr-right a:not(.hdr-btn){display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">α</div>
+  <div><div class="hdr-brand">ALPHA ENGINE</div><div class="hdr-sub">WEALTH ADVISORY TERMINAL</div></div>
+  <div class="hdr-right">
+    <a href="index.html" class="hdr-link">TERMINAL</a>
+    <a href="pricing.html" class="hdr-link">PRICING</a>
+    <a href="#" class="hdr-link">LOGIN</a>
+    <a href="index.html" class="hdr-btn">LAUNCH TERMINAL</a>
+  </div>
+</div>
+
+<div class="main-content">
+  <section class="hero">
+    <div class="hero-tag">DEMOCRATIZING QUANTITATIVE FINANCE</div>
+    <h1 class="hero-title">Institutional AI for the<br><span>Modern Investor.</span></h1>
+    <p class="hero-desc">Deploy capital with the precision of a top-tier hedge fund. The Alpha Engine combines real-time macro regime detection with Goldman-grade fundamental analysis to construct asymmetric core-satellite portfolios.</p>
+    
+    <div class="hero-actions">
+      <a href="index.html" class="btn-primary">START FREE TRIAL</a>
+      <a href="pricing.html" class="btn-secondary">VIEW PRICING</a>
+    </div>
+
+    <div class="mock-terminal">
+      <div class="mock-hdr">
+        <div class="mock-dot"></div>
+        <div class="mock-dot"></div>
+        <div class="mock-dot"></div>
+      </div>
+      <div class="mock-body">
+        <div class="mock-line">> INITIALIZING ALPHA ENGINE v3.0...</div>
+        <div class="mock-line">> CONNECTING FINNHUB LIVE DATA STREAM... <span class="highlight">[OK]</span></div>
+        <div class="mock-line">> ANALYZING REGIME: VIX 16.4 <span class="highlight">[GOLDILOCKS]</span></div>
+        <div class="mock-line">> CROSS-ASSET CHECK: HYG Spread Tightening, DXY Stable.</div>
+        <div class="mock-line">> GENERATING ALLOCATION: 75% CORE (VOO) / 25% SATELLITE (ALPHA)</div>
+        <div class="mock-line" style="margin-top:16px; color:var(--grn); animation-delay:4.5s">> AWAITING DEPLOYMENT COMMAND _</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="section-tag">THE FRAMEWORK</div>
+    <h2 class="section-title">Wall Street Logic. Built for You.</h2>
+    
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <h3 class="feat-title">VIX Regime Detection</h3>
+        <p class="feat-desc">The engine dynamically adjusts conviction thresholds and risk tolerance based on live VIX data. Know instantly whether to favor quality blue-chips or deploy into dislocated growth.</p>
+      </div>
+      
+      <div class="feat-card">
+        <div class="feat-icon">⚖️</div>
+        <h3 class="feat-title">Core-Satellite Construction</h3>
+        <p class="feat-desc">Enforced discipline. The system benchmarks every recommendation against a 100% S&P 500 counterfactual, requiring a minimum +300bps hurdle rate for all satellite positions.</p>
+      </div>
+      
+      <div class="feat-card">
+        <div class="feat-icon">📡</div>
+        <h3 class="feat-title">Cross-Asset Signals</h3>
+        <p class="feat-desc">Equities don't exist in a vacuum. The AI continually monitors High Yield Credit (HYG), Long-Duration Treasuries (TLT), and the Dollar Index (UUP) for hidden macroeconomic stress fractures.</p>
+      </div>
+      
+      <div class="feat-card">
+        <div class="feat-icon">🧠</div>
+        <h3 class="feat-title">Goldman-Grade AI</h3>
+        <p class="feat-desc">Powered by advanced LLMs strictly prompted with CFA-level constraints. No hallucinations or emoji-filled hype—just institutional research notes, fundamental valuation (DCF/ROIC), and strict risk management.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="cta-box">
+      <h2 class="cta-title">Ready to deploy capital?</h2>
+      <p class="cta-desc">Join the retail investors and family offices using Alpha Engine to uncover asymmetric risk/reward setups.</p>
+      <a href="index.html" class="btn-primary" style="display:inline-block;">ACCESS THE TERMINAL</a>
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <div>&copy; 2026 Alpha Engine Technologies. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#">Security</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Privacy Policy</a>
+  </div>
+  <div class="disclaimer">
+    DISCLAIMER: Alpha Engine is an AI research tool for educational and informational purposes only. It is not a registered investment advisor, broker-dealer, or financial institution. The information provided by the terminal does not constitute personalized financial advice, a recommendation to buy or sell any security, or an offer of services. All investing involves risk, including the possible loss of principal. Past performance is not indicative of future results.
+  </div>
+</footer>
+
+</body>
+</html>

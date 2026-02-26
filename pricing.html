@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>α Alpha Engine — Subscription Plans</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>α</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#060809;--bg2:#0b0e12;--bg3:#10151b;--bg4:#151c25;
+  --srf:#1a2332;--srf2:#1f2b3c;
+  --bdr:#1a2636;--bdr2:#253545;--bdr3:#304a60;
+  --grn:#00e676;--grn2:#00c853;--grnd:#00e67622;--grnb:#00e67608;
+  --red:#ff5252;--redd:#ff525222;
+  --gld:#ffd740;--gldd:#ffd74022;
+  --blu:#448aff;--blud:#448aff22;
+  --cyn:#18ffff;--prp:#e040fb;
+  --t1:#e4eaf0;--t2:#94a8bc;--t3:#5c7489;--t4:#3a4f63;--t5:#263442;
+  --ff:'JetBrains Mono',monospace;--fs:'Inter',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--fs);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+
+/* Header Reused from Terminal */
+.hdr{display:flex;align-items:center;padding:12px 24px;border-bottom:1px solid var(--bdr);background:linear-gradient(180deg,#0d1218,var(--bg));gap:12px;flex-shrink:0;position:sticky;top:0;z-index:100;}
+.hdr-logo{width:32px;height:32px;background:linear-gradient(135deg,var(--grn),var(--grn2));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--bg);box-shadow:0 0 12px #00e67630;flex-shrink:0;font-family:var(--ff);}
+.hdr-brand{font-weight:600;font-size:14px;color:var(--grn);letter-spacing:2.5px;font-family:var(--ff);}
+.hdr-sub{font-size:9px;color:var(--t4);letter-spacing:1.5px;margin-top:2px;font-family:var(--ff);}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:16px;}
+.hdr-link{font-size:11px;font-weight:500;color:var(--t3);text-decoration:none;letter-spacing:1px;transition:color 0.2s;font-family:var(--ff);}
+.hdr-link:hover{color:var(--t1);}
+
+/* Pricing Layout */
+.pricing-wrapper{flex:1;display:flex;flex-direction:column;align-items:center;padding:60px 20px;}
+.hero{text-align:center;margin-bottom:60px;max-width:600px;animation:fadeIn 0.6s ease-out;}
+.hero-tag{font-size:10px;font-weight:600;color:var(--grn);letter-spacing:3px;margin-bottom:16px;font-family:var(--ff);background:var(--grnd);padding:4px 12px;border-radius:4px;display:inline-block;}
+.hero-title{font-size:36px;font-weight:700;color:var(--t1);letter-spacing:1px;margin-bottom:16px;}
+.hero-desc{font-size:14px;color:var(--t3);line-height:1.6;}
+
+/* Toggle */
+.toggle-wrapper{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:40px;}
+.toggle-lbl{font-size:12px;font-weight:500;color:var(--t3);cursor:pointer;transition:color 0.2s;}
+.toggle-lbl.active{color:var(--t1);}
+.toggle-switch{position:relative;width:44px;height:24px;background:var(--bg3);border:1px solid var(--bdr);border-radius:12px;cursor:pointer;transition:all 0.3s;}
+.toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:var(--t3);border-radius:50%;transition:all 0.3s;}
+.toggle-switch.annual::after{transform:translateX(20px);background:var(--grn);box-shadow:0 0 8px var(--grn);}
+.discount-badge{font-size:9px;font-weight:600;color:var(--gld);background:var(--gldd);padding:2px 6px;border-radius:3px;margin-left:8px;font-family:var(--ff);letter-spacing:1px;}
+
+/* Cards */
+.cards-grid{display:flex;gap:24px;max-width:1100px;width:100%;justify-content:center;flex-wrap:wrap;}
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;width:320px;padding:32px;display:flex;flex-direction:column;position:relative;transition:transform 0.3s, border-color 0.3s;}
+.card:hover{transform:translateY(-4px);border-color:var(--bdr2);}
+.card.popular{border-color:#00e67655;background:linear-gradient(180deg, var(--bg2), #00e67605);box-shadow:0 0 40px var(--grnb);}
+.card.popular:hover{border-color:var(--grn);}
+
+.popular-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--grn),var(--grn2));color:var(--bg);font-size:9px;font-weight:700;padding:4px 12px;border-radius:12px;letter-spacing:1.5px;font-family:var(--ff);box-shadow:0 0 12px #00e67640;}
+
+.tier-name{font-size:12px;font-weight:600;color:var(--t2);letter-spacing:2px;margin-bottom:12px;font-family:var(--ff);}
+.card.popular .tier-name{color:var(--grn);}
+.tier-price{display:flex;align-items:baseline;gap:4px;margin-bottom:8px;}
+.price-sym{font-size:20px;color:var(--t3);font-family:var(--ff);}
+.price-amt{font-size:42px;font-weight:700;color:var(--t1);font-family:var(--ff);letter-spacing:-1px;}
+.price-per{font-size:12px;color:var(--t4);font-family:var(--ff);}
+.tier-desc{font-size:12px;color:var(--t3);line-height:1.5;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--bdr);}
+
+.feat-list{display:flex;flex-direction:column;gap:16px;margin-bottom:40px;flex:1;}
+.feat-item{display:flex;align-items:flex-start;gap:12px;font-size:13px;color:var(--t2);line-height:1.4;}
+.feat-ico{color:var(--grn);font-size:14px;font-weight:700;margin-top:-1px;}
+.feat-ico.dim{color:var(--t4);}
+
+.card-btn{width:100%;padding:14px;border-radius:8px;font-size:11px;font-weight:600;letter-spacing:2px;font-family:var(--ff);cursor:pointer;transition:all 0.2s;text-align:center;}
+.btn-outline{background:transparent;border:1px solid var(--bdr2);color:var(--t2);}
+.btn-outline:hover{border-color:var(--t3);color:var(--t1);background:var(--bg3);}
+.btn-solid{background:linear-gradient(135deg,var(--grn),var(--grn2));border:none;color:var(--bg);}
+.btn-solid:hover{box-shadow:0 0 20px #00e67640;transform:scale(1.02);}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:1050px){.cards-grid{flex-direction:column;align-items:center;}.card{width:100%;max-width:400px;}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">α</div>
+  <div><div class="hdr-brand">ALPHA ENGINE</div><div class="hdr-sub">WEALTH ADVISORY TERMINAL</div></div>
+  <div class="hdr-right">
+    <a href="index.html" class="hdr-link">TERMINAL</a>
+    <a href="#" class="hdr-link" style="color:var(--grn)">PRICING</a>
+    <a href="#" class="hdr-link">LOGIN</a>
+  </div>
+</div>
+
+<div class="pricing-wrapper">
+  <div class="hero">
+    <div class="hero-tag">DEPLOYMENT TIERS</div>
+    <h1 class="hero-title">Institutional AI for Every Portfolio</h1>
+    <p class="hero-desc">Select the level of intelligence required for your capital deployment strategy. Upgrade or downgrade at any time.</p>
+  </div>
+
+  <div class="toggle-wrapper">
+    <span class="toggle-lbl" id="lbl-mo" onclick="setToggle(false)">Monthly</span>
+    <div class="toggle-switch annual" id="toggle" onclick="toggleBilling()"></div>
+    <span class="toggle-lbl active" id="lbl-yr" onclick="setToggle(true)">Annually <span class="discount-badge">SAVE UP TO 25%</span></span>
+  </div>
+
+  <div class="cards-grid">
+    <!-- CORE PLAN -->
+    <div class="card">
+      <div class="tier-name">CORE</div>
+      <div class="tier-price">
+        <span class="price-sym">$</span>
+        <span class="price-amt" id="prc-core">9</span>
+        <span class="price-per">/mo</span>
+      </div>
+      <div class="tier-desc">Essential wealth tracking and AI-assisted portfolio rebalancing for individual investors.</div>
+      
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-ico">✓</span> Delayed Market Data (15-min)</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Standard AI Advisory Agent</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> 5 Satellite Position Limits</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> End-of-Day Regime Detection</div>
+        <div class="feat-item"><span class="feat-ico dim">×</span> Live Institutional Feeds (Finnhub)</div>
+        <div class="feat-item"><span class="feat-ico dim">×</span> Sector Rotation Modeling</div>
+      </div>
+      
+      <button class="card-btn btn-outline">INITIATE CORE</button>
+    </div>
+
+    <!-- ALPHA PLAN -->
+    <div class="card popular">
+      <div class="popular-badge">RECOMMENDED</div>
+      <div class="tier-name">ALPHA PRO</div>
+      <div class="tier-price">
+        <span class="price-sym">$</span>
+        <span class="price-amt" id="prc-pro">29</span>
+        <span class="price-per">/mo</span>
+      </div>
+      <div class="tier-desc">Advanced core-satellite framework with live macro indicators and institutional AI logic.</div>
+      
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-ico">✓</span> <b>Live Market Data Feed Integration</b></div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Goldman-Grade AI Advisory Models</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Real-Time VIX Regime Detection</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Live Cross-Asset Signals (Credit/Rates)</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Deep Dive Fundamental Analysis</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Unlimited Satellite Positions</div>
+      </div>
+      
+      <button class="card-btn btn-solid">DEPLOY ALPHA PRO</button>
+    </div>
+
+    <!-- INSTITUTIONAL PLAN -->
+    <div class="card">
+      <div class="tier-name">INSTITUTIONAL</div>
+      <div class="tier-price">
+        <span class="price-sym">$</span>
+        <span class="price-amt" id="prc-inst">299</span>
+        <span class="price-per">/mo</span>
+      </div>
+      <div class="tier-desc">White-labeled wealth management infrastructure for RIAs and family offices.</div>
+      
+      <div class="feat-list">
+        <div class="feat-item"><span class="feat-ico">✓</span> Everything in Alpha Pro</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> API Access for Custom Models</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Unlimited Team Seats</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Brokerage API Execution (Schwab/IBKR)</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Custom Brand White-Labeling</div>
+        <div class="feat-item"><span class="feat-ico">✓</span> Dedicated Deployment Engineer</div>
+      </div>
+      
+      <button class="card-btn btn-outline">CONTACT SALES</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let isAnnual = true;
+
+const prices = {
+  core: { mo: 12, yr: 9 },
+  pro: { mo: 39, yr: 29 },
+  inst: { mo: 349, yr: 299 }
+};
+
+function toggleBilling() {
+  setToggle(!isAnnual);
+}
+
+function setToggle(annual) {
+  isAnnual = annual;
+  const tgl = document.getElementById('toggle');
+  const lblMo = document.getElementById('lbl-mo');
+  const lblYr = document.getElementById('lbl-yr');
+  
+  if(isAnnual) {
+    tgl.classList.add('annual');
+    lblYr.classList.add('active');
+    lblMo.classList.remove('active');
+    updatePrices('yr');
+  } else {
+    tgl.classList.remove('annual');
+    lblMo.classList.add('active');
+    lblYr.classList.remove('active');
+    updatePrices('mo');
+  }
+}
+
+function updatePrices(type) {
+  document.getElementById('prc-core').textContent = prices.core[type];
+  document.getElementById('prc-pro').textContent = prices.pro[type];
+  document.getElementById('prc-inst').textContent = prices.inst[type];
+}
+</script>
+</body>
+</html>
